@@ -1,8 +1,10 @@
 -- The state is kept per tab page, in `vim.t`: `maximized`, `maximized_win` and `restore_cmd`.
 local M = {}
 
---- Gives the current window as much of the screen as the others can spare, and remembers the sizes of all
---- windows. Does nothing when a window of this tab page is maximized already.
+--- Gives the current window as much of the screen as the others can spare, and remembers the sizes of all windows
+--- of the tab page. Sets `vim.t.maximized`.
+---
+--- Does nothing when a window of this tab page is maximized already, also when the cursor is in another one.
 ---@see maximizer.actions.restore
 function M.maximize()
   if vim.t.maximized then return end
@@ -20,7 +22,10 @@ function M.maximize()
   vim.cmd("wincmd |")
 end
 
---- Puts every window back to the size it had before `maximize`. Does nothing when no window is maximized.
+--- Puts every window of the tab page back to the size it had before `maximize`, and clears `vim.t.maximized`. Does
+--- nothing when no window is maximized.
+---
+--- Windows opened or closed in between are not part of the remembered layout, so the sizes can differ then.
 ---@see maximizer.actions.maximize
 function M.restore()
   if not vim.t.maximized then return end
@@ -36,7 +41,8 @@ function M.restore()
   vim.t.maximized_win = nil
 end
 
---- Maximizes, or restores when a window of this tab page is maximized.
+--- Maximizes the current window, or restores the layout when a window of this tab page is maximized.
+---@see maximizer.toggle for the public one, which does the same
 function M.toggle()
   if vim.t.maximized then
     M.restore()

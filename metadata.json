@@ -12,5 +12,5 @@
     "lua",
     "plugin"
   ],
-  "main": "lua/bufferinator/init.lua"
+  "main": "lua/maximizer/init.lua"
 }

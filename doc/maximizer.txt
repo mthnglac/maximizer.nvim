@@ -13,8 +13,8 @@ INSTALLATION
 
     " With lazy.nvim
         { 
-          dir = '~/path/to/maximizer.nvim',
-          opts = { keymap = '<Space>m' }
+          'mthnglac/maximizer.nvim',
+          opts = {}
         }
 
 ==============================================================================
@@ -32,6 +32,7 @@ USAGE
 OPTIONS
 
     keymap (string): Toggle key (default: "<Space>m")
+    disable_keymaps (boolean): Set no key, only the command (default: false)
 
 ==============================================================================
 STATUSLINE INTEGRATION
@@ -39,7 +40,12 @@ STATUSLINE INTEGRATION
     Check vim.t.maximized in statusline:
 >
     require('lualine').setup({
-      sections = { lualine_a = { 'mode', '%{vim.t.maximized and "[MAX]" or ""}' } }
+      sections = {
+        lualine_a = {
+          'mode',
+          function() return vim.t.maximized and 'MAX' or '' end,
+        },
+      },
     })
 <
 

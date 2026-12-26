@@ -24,9 +24,9 @@ local M = {}
 ---@param opts? maximizer.Options what is left out keeps its default
 ---@see maximizer.toggle
 function M.setup(opts)
-	opts = vim.tbl_deep_extend("force", {}, default_opts, opts or {})
-	if not opts.disable_keymaps then
-		keymaps.setup_keymaps(opts, actions.toggle)
+	local options = vim.tbl_deep_extend("force", {}, default_opts, opts or {}) --[[@as table]]
+	if not options.disable_keymaps then
+		keymaps.setup_keymaps(options, actions.toggle)
 	end
 	commands.setup_commands(actions.toggle)
 end

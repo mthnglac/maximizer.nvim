@@ -22,6 +22,7 @@ every window back to the size it had.
 - **One key, both ways.** The same key maximizes and restores.
 - **Your layout comes back exactly.** The sizes of all windows are remembered, not just made equal.
 - **One per tab.** Each tab page has its own maximized window.
+- **Closing is fine.** Close the maximized window, and the others share the space.
 - **Shows in your statusline**, if you want, through `vim.t.maximized`.
 - No dependencies, about a hundred lines of Lua.
 

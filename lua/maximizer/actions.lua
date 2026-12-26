@@ -1,6 +1,29 @@
 -- The state is kept per tab page, in `vim.t`: `maximized`, `maximized_win` and `restore_cmd`.
 local M = {}
 
+--- Forgets the state when the maximized window is closed. There is no layout to restore without it, so the
+--- windows that are left, which were squeezed, share the space.
+---@param win integer
+---@param tab integer
+local function end_with_window(win, tab)
+  vim.api.nvim_create_autocmd("WinClosed", {
+    group = vim.api.nvim_create_augroup("maximizer_" .. win, { clear = true }),
+    pattern = tostring(win),
+    once = true,
+    callback = vim.schedule_wrap(function() -- the window is still there during the event
+      if not vim.api.nvim_tabpage_is_valid(tab) or vim.t[tab].maximized_win ~= win then
+        return
+      end
+      vim.t[tab].restore_cmd = nil
+      vim.t[tab].maximized = false
+      vim.t[tab].maximized_win = nil
+      vim.api.nvim_win_call(vim.api.nvim_tabpage_get_win(tab), function()
+        vim.cmd("wincmd =")
+      end)
+    end),
+  })
+end
+
 --- Gives the current window as much of the screen as the others can spare, and remembers the sizes of all windows
 --- of the tab page. Sets `vim.t.maximized`.
 ---
@@ -16,6 +39,7 @@ function M.maximize()
   
   vim.t.maximized_win = win
   vim.t.maximized = true
+  end_with_window(win, vim.api.nvim_get_current_tabpage())
 
   -- Cleaner maximize commands (wincmd _ = height, wincmd | = width)
   vim.cmd("wincmd _")

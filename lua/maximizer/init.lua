@@ -45,6 +45,7 @@ end
 --- - Restoring gives every window the size it had before; they are not just made equal.
 --- - The other windows stay open, as small as Nvim allows.
 --- - Each tab page has its own state.
+--- - Closing the maximized window ends it, and the others share the space.
 ---
 --- `vim.t.maximized` is `true` in between, for a statusline:
 ---

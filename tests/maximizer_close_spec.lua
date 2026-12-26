@@ -1,0 +1,61 @@
+local maximizer = require("maximizer")
+
+local function settle()
+	vim.wait(20)
+end
+
+describe("closing windows while one is maximized", function()
+	before_each(function()
+		vim.cmd("silent! tabonly | silent! only")
+		vim.t.maximized, vim.t.maximized_win, vim.t.restore_cmd = nil, nil, nil
+		vim.cmd("vsplit | split")
+	end)
+
+	it("ends the maximized state with its window, and shares the space", function()
+		maximizer.toggle()
+		vim.cmd.close()
+		settle()
+		assert.is_false(vim.t.maximized)
+		for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+			assert.is_true(vim.api.nvim_win_get_width(win) > 10, "a window is still squeezed")
+		end
+	end)
+
+	it("maximizes with the first key press afterwards", function()
+		maximizer.toggle()
+		vim.cmd.close()
+		settle()
+		local before = vim.api.nvim_win_get_width(0)
+		maximizer.toggle()
+		assert.is_true(vim.t.maximized)
+		assert.is_true(vim.api.nvim_win_get_width(0) > before)
+	end)
+
+	it("stays maximized when another window closes", function()
+		maximizer.toggle()
+		local other = vim.fn.win_getid(vim.fn.winnr("$"))
+		vim.api.nvim_win_close(other, true)
+		settle()
+		assert.is_true(vim.t.maximized)
+	end)
+
+	it("leaves the layout alone when a window closes that was maximized before", function()
+		maximizer.toggle()
+		maximizer.toggle()
+		vim.cmd("vertical resize 20")
+		vim.cmd.close()
+		settle()
+		assert.is_false(vim.t.maximized)
+		assert.are.equal(20, vim.api.nvim_win_get_width(vim.fn.win_getid(1)))
+	end)
+
+	it("survives closing the whole tab page", function()
+		vim.cmd.tabnew()
+		vim.cmd.vsplit()
+		maximizer.toggle()
+		assert.has_no.errors(function()
+			vim.cmd.tabclose()
+			settle()
+		end)
+	end)
+end)
